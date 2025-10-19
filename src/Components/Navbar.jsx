@@ -3,9 +3,17 @@ import {Link, NavLink } from 'react-router';
 import userIcon from '../assets/user.png'
 import { AuthContext } from '../Provider/AuthProvider';
 const Navbar = () => {
-  const {user}=use(AuthContext)
+  const {user,logOut}=use(AuthContext)
+  const handleLogout = ()=>{
+    // console.log('handle log out')
+    logOut().then(()=>{
+      alert('You Logged Out successfully')
+    }).catch((error)=>{
+      console.error(error)
+    })
+  }
     return (
-      <div className='flex justify-between items-center'>
+      <div className="flex justify-between items-center">
         <div>{user && user.email}</div>
         <div className="nav flex gap-4 text-accent">
           <NavLink to={"/"}>Home</NavLink>
@@ -13,8 +21,14 @@ const Navbar = () => {
           <NavLink to={"/career"}>Career</NavLink>
         </div>
         <div className="login-btn flex gap-4">
-            <img src={userIcon} alt="" />
-            <Link to={'/auth/login'} className='btn btn-primary px-10'>Login</Link>
+          <img className='w-12 rounded-full' src={`${user? user.photoURL : userIcon}`} alt="" />
+          {user ? (
+            <button onClick={handleLogout} className='btn btn-primary px-10'>Logout</button>
+          ) : (
+            <Link to={"/auth/login"} className="btn btn-primary px-10">
+              Login
+            </Link>
+          )}
         </div>
       </div>
     );

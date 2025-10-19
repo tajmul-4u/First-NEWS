@@ -1,29 +1,43 @@
-import React, { use } from "react";
-import { Link } from "react-router";
+import React, { use, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { AuthContext } from "../Provider/AuthProvider";
 
 const Register = () => {
-    const {createUser,setUser} = use(AuthContext)
+  const [nameError, setNameError] = useState("");
+  const { createUser, setUser, updateUser } = use(AuthContext);
+  const navigate = useNavigate();
   const handleRegister = (e) => {
     e.preventDefault();
 
     const form = e.target;
     const name = form.name.value;
+    if (name.length < 5) {
+      setNameError("Name should be more then 5 character");
+      return;
+    } else {
+      setNameError("");
+    }
     const photo = form.photo.value;
     const email = form.email.value;
     const password = form.password.value;
-    console.log(form, name, photo, email, password);
-    createUser(email,password)
-    .then((result)=>{
-        const user = result.user
+    // console.log(form, name, photo, email, password);
+
+    createUser(email, password)
+      .then((result) => {
+        const user = result.user;
         // console.log(user)
-        setUser(user)
-    })
-    .catch((error)=>{
-        const errorCode = error.code;
+        updateUser({ displayName: name, photoURL: photo }).then(() => {
+          setUser({...user,displayName:name,photoURL:photo});
+          navigate('/')
+        });
+      }).catch((error)=>{
+        console.log(error);
+      })
+      .catch((error) => {
+        // const errorCode = error.code;
         const errorMessage = error.errorMessage;
-        alert(errorMessage)
-    })
+        alert(errorMessage);
+      });
   };
   return (
     <div className="flex justify-center min-h-screen items-center">
@@ -42,6 +56,7 @@ const Register = () => {
               placeholder="Name"
               required
             />
+            {nameError && <p className="text-xs text-error">{nameError}</p>}
             {/* Photo URL */}
             <label className="label">Photo URL</label>
             <input
@@ -49,7 +64,6 @@ const Register = () => {
               className="input"
               name="photo"
               placeholder="Photo URL"
-               
             />
 
             {/* Email */}

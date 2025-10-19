@@ -6,46 +6,54 @@ import CategoryNews from "../Pages/CategoryNews";
 import Login from "../Pages/Login";
 import Register from "../Pages/Register";
 import AuthLayout from "../Layout/AuthLayout";
+import NewsDetails from "../Pages/NewsDetails";
+import PrivateRoute from "../Provider/PrivateRoute";
+import Loading from "../Pages/Loading";
 
 const router = createBrowserRouter([
-    {
-        path:'/',
-        element: <HomeLayout></HomeLayout>,
-        children:[
-            {
-                path:'',
-                Component:Home,
-            },
-            {
-                path:'category/:id',
-                Component:CategoryNews,
-                loader:()=>fetch('/news.json')
-            }
-        ]
-        
-    },
-    {
-        path:'/auth',
-        Component:AuthLayout,
-        children:[
-            {
-                path:'/auth/login',
-                Component:Login,
-            },
-            {
-                path:'/auth/register',
-                Component:Register
-            }
-        ]
-    },
-    {
-        path:'/news',
-        element:<h3>News layout</h3>
-    },
-    {
-        path:'/*',
-        element:<h4>Error 404</h4>
-    }
-
-])
+  {
+    path: "/",
+    element: <HomeLayout></HomeLayout>,
+    children: [
+      {
+        path: "",
+        Component: Home,
+      },
+      {
+        path: "category/:id",
+        Component: CategoryNews,
+        loader: () => fetch("/news.json"),
+        hydrateFallbackElement:<Loading></Loading>
+      },
+    ],
+  },
+  {
+    path: "/auth",
+    Component: AuthLayout,
+    children: [
+      {
+        path: "/auth/login",
+        Component: Login,
+      },
+      {
+        path: "/auth/register",
+        Component: Register,
+      },
+    ],
+  },
+  {
+    path: "/news-details/:id",
+    element: (
+      <PrivateRoute>
+        <NewsDetails></NewsDetails>
+      </PrivateRoute>
+    ),
+    loader: () => fetch("/news.json"),
+    hydrateFallbackElement:<Loading></Loading>
+  },
+  {
+    path: "/*",
+    element: <h4>Error 404</h4>,
+  },
+]);
 export default router;
